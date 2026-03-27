@@ -62,53 +62,56 @@ class PaginationBar extends StatelessWidget {
         Container(
           color: AppTheme.headerBg,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                // First
-                _NavButton(
-                  label: 'First',
-                  onTap: canPrev ? onFirst : null,
-                  isText: true,
-                ),
-                const SizedBox(width: 2),
+          child: Center(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // First
+                  _NavButton(
+                    label: 'First',
+                    onTap: canPrev ? onFirst : null,
+                    isText: true,
+                  ),
+                  const SizedBox(width: 2),
 
-                // Prev
-                _NavButton(
-                  label: '‹',
-                  onTap: canPrev ? onPrev : null,
-                  isIcon: true,
-                ),
-                const SizedBox(width: 4),
+                  // Prev
+                  _NavButton(
+                    label: '‹',
+                    onTap: canPrev ? onPrev : null,
+                    isIcon: true,
+                  ),
+                  const SizedBox(width: 4),
 
-                // Page numbers
-                ...pages.map((p) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: _PageButton(
-                        page: p,
-                        isActive: p == currentPage,
-                        onTap: () => onPage(p),
-                      ),
-                    )),
+                  // Page numbers
+                  ...pages.map((p) => Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: _PageButton(
+                          page: p,
+                          isActive: p == currentPage,
+                          onTap: () => onPage(p),
+                        ),
+                      )),
 
-                const SizedBox(width: 4),
+                  const SizedBox(width: 4),
 
-                // Next
-                _NavButton(
-                  label: '›',
-                  onTap: canNext ? onNext : null,
-                  isIcon: true,
-                ),
-                const SizedBox(width: 2),
+                  // Next
+                  _NavButton(
+                    label: '›',
+                    onTap: canNext ? onNext : null,
+                    isIcon: true,
+                  ),
+                  const SizedBox(width: 2),
 
-                // Last
-                _NavButton(
-                  label: 'Last',
-                  onTap: canNext ? onLast : null,
-                  isText: true,
-                ),
-              ],
+                  // Last
+                  _NavButton(
+                    label: 'Last',
+                    onTap: canNext ? onLast : null,
+                    isText: true,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
