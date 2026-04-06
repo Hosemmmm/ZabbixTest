@@ -94,12 +94,16 @@ router.get('/', async (req, res) => {
         t.triggerid,
         t.description AS problem,
         t.priority AS severity_num,
+        h.name AS host,
         CASE WHEN e.value = 1 THEN 'PROBLEM' ELSE 'RESOLVED' END AS alert_status,
         FROM_UNIXTIME(e.clock) AS occurred_time,
         e.value,
         TIMESTAMPDIFF(SECOND, FROM_UNIXTIME(e.clock), NOW()) AS duration_seconds
       FROM events e
       JOIN triggers t ON e.objectid = t.triggerid
+      LEFT JOIN functions f ON t.triggerid = f.triggerid
+      LEFT JOIN items i ON f.itemid = i.itemid
+      LEFT JOIN hosts h ON i.hostid = h.hostid
       WHERE e.source = 0 AND e.object = 0
       ORDER BY e.clock DESC
       LIMIT ? OFFSET ?

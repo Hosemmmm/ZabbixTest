@@ -198,13 +198,23 @@ class _ProblemRow extends StatelessWidget {
     );
   }
 
-  String _formatTime(DateTime dt) {
-    final h = dt.hour.toString().padLeft(2, '0');
-    final m = dt.minute.toString().padLeft(2, '0');
-    final s = dt.second.toString().padLeft(2, '0');
-    final day = dt.day.toString().padLeft(2, '0');
-    final mon = dt.month.toString().padLeft(2, '0');
-    return '${dt.year}-$mon-$day $h:$m:$s';
+  String _formatTime(DateTime recoveryTime) {
+    final now = DateTime.now();
+    final difference = now.difference(recoveryTime);
+    
+    final days = difference.inDays;
+    final hours = difference.inHours % 24;
+    final minutes = difference.inMinutes % 60;
+    
+    if (days > 0) {
+      return '${days}d ${hours}h';
+    } else if (hours > 0) {
+      return '${hours}h ${minutes}m';
+    } else if (minutes > 0) {
+      return '${minutes}m';
+    } else {
+      return 'now';
+    }
   }
 
   void _showDetails(BuildContext context, Problem p) {
