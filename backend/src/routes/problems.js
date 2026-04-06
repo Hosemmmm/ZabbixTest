@@ -95,8 +95,10 @@ router.get('/', async (req, res) => {
         t.description AS problem,
         t.priority AS severity_num,
         h.name AS host,
+        GROUP_CONCAT(DISTINCT hg.name SEPARATOR ', ') AS host_group,
         CASE WHEN e.value = 1 THEN 'PROBLEM' ELSE 'RESOLVED' END AS alert_status,
         FROM_UNIXTIME(e.clock) AS occurred_time,
+        e.clock AS timestamp_utc,
         e.value,
         TIMESTAMPDIFF(SECOND, FROM_UNIXTIME(e.clock), NOW()) AS duration_seconds
       FROM events e
@@ -104,13 +106,16 @@ router.get('/', async (req, res) => {
       LEFT JOIN functions f ON t.triggerid = f.triggerid
       LEFT JOIN items i ON f.itemid = i.itemid
       LEFT JOIN hosts h ON i.hostid = h.hostid
-      WHERE e.source = 0 AND e.object = 0
+      LEFT JOIN hosts_groups hgr ON h.hostid = hgr.hostid
+      LEFT JOIN hstgrp hg ON hgr.groupid = hg.groupid
+      WHERE ${whereClause}
+      GROUP BY e.eventid, t.triggerid, h.hostid
       ORDER BY e.clock DESC
       LIMIT ? OFFSET ?
     `;
 
-    // Prepare query params
-    const queryParams = [PAGE_SIZE, offset];
+    // Prepare query params - include filter params before LIMIT
+    const queryParams = [...params, PAGE_SIZE, offset];
 
     const [rows] = await db.query(sql, queryParams);
 
@@ -138,19 +143,23 @@ router.get('/', async (req, res) => {
     const endRecord = offset + pageData.length;
 
     // Transform rows
-    const data = pageData.map(row => ({
-      event_id: row.eventid,
-      host: row.host || 'Unknown',
-      host_group: row.host_group,
-      problem: row.problem,
-      severity: priorityLabel(row.severity_num),
-      severity_num: row.severity_num,
-      alert_status: row.alert_status,
-      problem_time: row.value === 1 ? row.occurred_time : null,
-      recovery_time: row.value === 0 ? row.occurred_time : null,
-      duration: formatDuration(row.duration_seconds),
-      duration_seconds: row.duration_seconds,
-    }));
+    const data = pageData.map(row => {
+      const recoveryTime = row.value === 0 ? row.timestamp_utc : null;
+      return {
+        event_id: row.eventid,
+        host: row.host || 'Unknown',
+        host_group: row.host_group,
+        problem: row.problem,
+        severity: priorityLabel(row.severity_num),
+        severity_num: row.severity_num,
+        alert_status: row.alert_status,
+        problem_time: row.value === 1 ? row.occurred_time : null,
+        recovery_time: row.value === 0 ? row.occurred_time : null,
+        recovery_timestamp: recoveryTime,
+        duration: formatDuration(row.duration_seconds),
+        duration_seconds: row.duration_seconds,
+      };
+    });
 
     return res.json({
       data,

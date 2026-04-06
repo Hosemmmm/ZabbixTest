@@ -8,6 +8,7 @@ class Problem {
   final String alertStatus;
   final DateTime? problemTime;
   final DateTime? recoveryTime;
+  final int? recoveryTimestamp;
   final String? duration;
   final int? durationSeconds;
 
@@ -21,11 +22,19 @@ class Problem {
     required this.alertStatus,
     this.problemTime,
     this.recoveryTime,
+    this.recoveryTimestamp,
     this.duration,
     this.durationSeconds,
   });
 
   factory Problem.fromJson(Map<String, dynamic> json) {
+    // Parse recovery time from Unix timestamp for consistency
+    DateTime? recoveryDateTime;
+    if (json['recovery_timestamp'] != null) {
+      final timestamp = json['recovery_timestamp'] as int;
+      recoveryDateTime = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000, isUtc: true);
+    }
+
     return Problem(
       eventId: json['event_id'] ?? 0,
       host: json['host'] ?? '',
@@ -37,9 +46,8 @@ class Problem {
       problemTime: json['problem_time'] != null
           ? DateTime.tryParse(json['problem_time'])
           : null,
-      recoveryTime: json['recovery_time'] != null
-          ? DateTime.tryParse(json['recovery_time'])
-          : null,
+      recoveryTime: recoveryDateTime,
+      recoveryTimestamp: json['recovery_timestamp'],
       duration: json['duration'],
       durationSeconds: json['duration_seconds'],
     );

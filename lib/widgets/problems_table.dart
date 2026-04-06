@@ -8,18 +8,45 @@ class ProblemsTable extends StatelessWidget {
 
   const ProblemsTable({super.key, required this.problems});
 
+  Map<String, List<Problem>> _groupProblems() {
+    final grouped = <String, List<Problem>>{};
+    for (final problem in problems) {
+      final group = problem.hostGroup.isEmpty ? 'Ungrouped' : problem.hostGroup;
+      grouped.putIfAbsent(group, () => []).add(problem);
+    }
+    final sorted = <String, List<Problem>>{};
+    for (final key in grouped.keys.toList()..sort()) {
+      sorted[key] = grouped[key]!;
+    }
+    return sorted;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _TableHeader(),
-        ...problems.asMap().entries.map(
-              (entry) => _ProblemRow(
-                problem: entry.value,
-                isEven: entry.key % 2 == 0,
-              ),
-            ),
-      ],
+    final groupedProblems = _groupProblems();
+
+    if (groupedProblems.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          _TableHeader(),
+          ...groupedProblems.entries.expand((entry) {
+            final groupProblems = entry.value;
+
+            return [
+              ...groupProblems.asMap().entries.map((problemEntry) {
+                return _ProblemRow(
+                  problem: problemEntry.value,
+                  isEven: problemEntry.key % 2 == 0,
+                );
+              }),
+            ];
+          }),
+        ],
+      ),
     );
   }
 }
@@ -94,127 +121,120 @@ class _ProblemRow extends StatelessWidget {
       ),
       child: InkWell(
         onTap: () => _showDetails(context, problem),
-        child: Row(
-          children: [
-            // Severity
-            Expanded(
-              flex: 3,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: SeverityBadge(severity: problem.severity, compact: true),
+        child: SizedBox(
+          width: double.infinity,
+          child: Row(
+            children: [
+              // Severity
+              Expanded(
+                flex: 3,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: SeverityBadge(severity: problem.severity, compact: true),
+                ),
               ),
-            ),
 
-            // Recovery time
-            Expanded(
-              flex: 4,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Text(
-                  recoveryText,
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 11,
+              // Recovery time
+              Expanded(
+                flex: 4,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: Text(
+                    recoveryText,
+                    style: const TextStyle(
+                      color: AppTheme.textSecondary,
+                      fontSize: 11,
+                    ),
                   ),
                 ),
               ),
-            ),
 
-            // Status
-            Expanded(
-              flex: 3,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Text(
-                  isActive ? 'PROBLEM' : 'RESOLVED',
-                  style: TextStyle(
-                    color: isActive
-                        ? AppTheme.problemRed
-                        : AppTheme.resolvedGreen,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
+              // Status
+              Expanded(
+                flex: 3,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: Text(
+                    isActive ? 'PROBLEM' : 'RESOLVED',
+                    style: TextStyle(
+                      color: isActive
+                          ? AppTheme.problemRed
+                          : AppTheme.resolvedGreen,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
+                    ),
                   ),
                 ),
               ),
-            ),
 
-            // Info (disabled icon to reduce visual noise)
-            Expanded(
-              flex: 2,
-              child: const SizedBox.shrink(),
-            ),
-
-            // Host
-            Expanded(
-              flex: 3,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Text(
-                  problem.host,
-                  style: const TextStyle(
-                    color: Color(0xFF5B9BD5),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
+              // Info (disabled icon to reduce visual noise)
+              Expanded(
+                flex: 2,
+                child: const SizedBox.shrink(),
               ),
-            ),
 
-            // Problem description
-            Expanded(
-              flex: 7,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Text(
-                  problem.problem,
-                  style: const TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 12,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-
-            // Duration
-            Expanded(
-              flex: 3,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Text(
-                  problem.duration ?? '',
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 11,
+              // Host
+              Expanded(
+                flex: 3,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: Text(
+                    problem.host,
+                    style: const TextStyle(
+                      color: Color(0xFF5B9BD5),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
-            ),
-          ],
+
+              // Problem description
+              Expanded(
+                flex: 7,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: Text(
+                    problem.problem,
+                    style: const TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 12,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+
+              // Duration
+              Expanded(
+                flex: 3,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: Text(
+                    problem.duration ?? '',
+                    style: const TextStyle(
+                      color: AppTheme.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   String _formatTime(DateTime recoveryTime) {
-    final now = DateTime.now();
-    final difference = now.difference(recoveryTime);
-    
-    final days = difference.inDays;
-    final hours = difference.inHours % 24;
-    final minutes = difference.inMinutes % 60;
-    
-    if (days > 0) {
-      return '${days}d ${hours}h';
-    } else if (hours > 0) {
-      return '${hours}h ${minutes}m';
-    } else if (minutes > 0) {
-      return '${minutes}m';
-    } else {
-      return 'now';
-    }
+    final h = recoveryTime.hour.toString().padLeft(2, '0');
+    final m = recoveryTime.minute.toString().padLeft(2, '0');
+    final s = recoveryTime.second.toString().padLeft(2, '0');
+    final day = recoveryTime.day.toString().padLeft(2, '0');
+    final mon = recoveryTime.month.toString().padLeft(2, '0');
+    return '${recoveryTime.year}-$mon-$day $h:$m:$s';
   }
 
   void _showDetails(BuildContext context, Problem p) {
