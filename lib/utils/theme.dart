@@ -38,7 +38,7 @@ class AppTheme {
 
   // Border
   static const Color border = Color(0xFF2D2D3A);
-  static const Color borderActive = Color(0xFF440000);
+  
 
   static ThemeData get darkTheme {
     return ThemeData(
@@ -78,6 +78,11 @@ class AppTheme {
         ),
         hintStyle: const TextStyle(color: textMuted),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      ),
+      scrollbarTheme: const ScrollbarThemeData(
+        thumbColor: MaterialStatePropertyAll(Colors.transparent),
+        trackColor: MaterialStatePropertyAll(Colors.transparent),
+        trackBorderColor: MaterialStatePropertyAll(Colors.transparent),
       ),
     );
   }

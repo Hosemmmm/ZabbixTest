@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:provider/provider.dart';
 import 'services/problems_provider.dart';
 import 'screens/dashboard_screen.dart';
@@ -19,8 +20,26 @@ class ZabbixMonitorApp extends StatelessWidget {
         title: 'Zabbix',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme,
+        scrollBehavior: _NoScrollbarBehavior(),
         home: const DashboardScreen(),
       ),
     );
+  }
+}
+
+class _NoScrollbarBehavior extends ScrollBehavior {
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+      };
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return child;
   }
 }

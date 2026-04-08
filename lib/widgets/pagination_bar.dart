@@ -27,9 +27,9 @@ class PaginationBar extends StatelessWidget {
     required this.onPage,
   });
 
-  /// Build visible page numbers window (exactly 10 at a time: 1-10, 11-20, etc)
+  /// Build visible page numbers window (exactly 5 at a time: 1-5, 6-10, etc)
   List<int> _visiblePages() {
-    const windowSize = 10;
+    const windowSize = 5;
     if (totalPages <= windowSize) {
       return List.generate(totalPages, (i) => i + 1);
     }
@@ -51,6 +51,7 @@ class PaginationBar extends StatelessWidget {
     final pages = _visiblePages();
     final canPrev = currentPage > 1;
     final canNext = currentPage < totalPages;
+    final isMobile = MediaQuery.of(context).size.width < 768;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,58 +63,9 @@ class PaginationBar extends StatelessWidget {
         Container(
           color: AppTheme.headerBg,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Center(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // First
-                  _NavButton(
-                    label: 'First',
-                    onTap: canPrev ? onFirst : null,
-                    isText: true,
-                  ),
-                  const SizedBox(width: 2),
-
-                  // Prev
-                  _NavButton(
-                    label: '‹',
-                    onTap: canPrev ? onPrev : null,
-                    isIcon: true,
-                  ),
-                  const SizedBox(width: 4),
-
-                  // Page numbers
-                  ...pages.map((p) => Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: _PageButton(
-                          page: p,
-                          isActive: p == currentPage,
-                          onTap: () => onPage(p),
-                        ),
-                      )),
-
-                  const SizedBox(width: 4),
-
-                  // Next
-                  _NavButton(
-                    label: '›',
-                    onTap: canNext ? onNext : null,
-                    isIcon: true,
-                  ),
-                  const SizedBox(width: 2),
-
-                  // Last
-                  _NavButton(
-                    label: 'Last',
-                    onTap: canNext ? onLast : null,
-                    isText: true,
-                  ),
-                ],
-              ),
-            ),
-          ),
+          child: isMobile
+              ? _buildMobilePagination(context, pages, canPrev, canNext)
+              : _buildDesktopPagination(context, pages, canPrev, canNext),
         ),
 
         // Record count
@@ -131,6 +83,105 @@ class PaginationBar extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildDesktopPagination(BuildContext context, List<int> pages, bool canPrev, bool canNext) {
+    return Center(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // First
+            _NavButton(
+              label: 'First',
+              onTap: canPrev ? onFirst : null,
+              isText: true,
+            ),
+            const SizedBox(width: 2),
+
+            // Prev
+            _NavButton(
+              label: '‹',
+              onTap: canPrev ? onPrev : null,
+              isIcon: true,
+            ),
+            const SizedBox(width: 4),
+
+            // Page numbers
+            ...pages.map((p) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _PageButton(
+                    page: p,
+                    isActive: p == currentPage,
+                    onTap: () => onPage(p),
+                  ),
+                )),
+
+            const SizedBox(width: 4),
+
+            // Next
+            _NavButton(
+              label: '›',
+              onTap: canNext ? onNext : null,
+              isIcon: true,
+            ),
+            const SizedBox(width: 2),
+
+            // Last
+            _NavButton(
+              label: 'Last',
+              onTap: canNext ? onLast : null,
+              isText: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobilePagination(BuildContext context, List<int> pages, bool canPrev, bool canNext) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _NavButton(
+            label: 'First',
+            onTap: canPrev ? onFirst : null,
+            isText: true,
+          ),
+          const SizedBox(width: 4),
+          _NavButton(
+            label: '‹',
+            onTap: canPrev ? onPrev : null,
+            isIcon: true,
+          ),
+          const SizedBox(width: 8),
+          // Page numbers
+          ...pages.map((p) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: _PageButton(
+                  page: p,
+                  isActive: p == currentPage,
+                  onTap: () => onPage(p),
+                ),
+              )),
+          const SizedBox(width: 8),
+          _NavButton(
+            label: '›',
+            onTap: canNext ? onNext : null,
+            isIcon: true,
+          ),
+          const SizedBox(width: 4),
+          _NavButton(
+            label: 'Last',
+            onTap: canNext ? onLast : null,
+            isText: true,
+          ),
+        ],
+      ),
     );
   }
 }

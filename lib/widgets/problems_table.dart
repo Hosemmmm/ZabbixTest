@@ -24,6 +24,7 @@ class ProblemsTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final groupedProblems = _groupProblems();
+    final isMobile = MediaQuery.of(context).size.width < 768;
 
     if (groupedProblems.isEmpty) {
       return const SizedBox.shrink();
@@ -32,16 +33,20 @@ class ProblemsTable extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-          _TableHeader(),
+          if (!isMobile) _TableHeader(),
           ...groupedProblems.entries.expand((entry) {
             final groupProblems = entry.value;
 
             return [
               ...groupProblems.asMap().entries.map((problemEntry) {
-                return _ProblemRow(
-                  problem: problemEntry.value,
-                  isEven: problemEntry.key % 2 == 0,
-                );
+                return isMobile
+                    ? _ProblemCardMobile(
+                        problem: problemEntry.value,
+                      )
+                    : _ProblemRow(
+                        problem: problemEntry.value,
+                        isEven: problemEntry.key % 2 == 0,
+                      );
               }),
             ];
           }),
@@ -95,6 +100,117 @@ class _HeaderCell extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ProblemCardMobile extends StatelessWidget {
+  final Problem problem;
+
+  const _ProblemCardMobile({required this.problem});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: InkWell(
+        onTap: () => _showDetails(context, problem),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Severity and Status in one row
+              Row(
+                children: [
+                  SeverityBadge(severity: problem.severity, compact: false),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      problem.isActive ? 'PROBLEM' : 'RESOLVED',
+                      style: TextStyle(
+                        color: problem.isActive
+                            ? AppTheme.problemRed
+                            : AppTheme.resolvedGreen,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              // Host
+              Text(
+                problem.host,
+                style: const TextStyle(
+                  color: Color(0xFF5B9BD5),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              // Problem description
+              Text(
+                problem.problem,
+                style: const TextStyle(
+                  color: AppTheme.textPrimary,
+                  fontSize: 12,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 8),
+              // Duration and Status
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Duration: ${problem.duration ?? 'Ongoing'}',
+                    style: const TextStyle(
+                      color: AppTheme.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
+                  if (problem.isResolved && problem.recoveryTime != null)
+                    Text(
+                      _formatTime(problem.recoveryTime!),
+                      style: const TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 10,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatTime(DateTime recoveryTime) {
+    final h = recoveryTime.hour.toString().padLeft(2, '0');
+    final m = recoveryTime.minute.toString().padLeft(2, '0');
+    final s = recoveryTime.second.toString().padLeft(2, '0');
+    final day = recoveryTime.day.toString().padLeft(2, '0');
+    final mon = recoveryTime.month.toString().padLeft(2, '0');
+    return '${recoveryTime.year}-$mon-$day $h:$m:$s';
+  }
+
+  void _showDetails(BuildContext context, Problem p) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => _ProblemDetailSheet(problem: p),
     );
   }
 }
