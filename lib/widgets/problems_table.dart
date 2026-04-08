@@ -169,9 +169,9 @@ class _ProblemRow extends StatelessWidget {
               ),
 
               // Info (disabled icon to reduce visual noise)
-              Expanded(
+              const Expanded(
                 flex: 2,
-                child: const SizedBox.shrink(),
+                child: SizedBox.shrink(),
               ),
 
               // Host
