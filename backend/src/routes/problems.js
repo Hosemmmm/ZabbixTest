@@ -47,23 +47,34 @@ function validatePageNumber(page) {
 
 /**
  * Format duration in seconds to human-readable string
- * e.g. 20 => "20s", 773 => "12m 53s", 5045 => "1h 24m 5s"
+ * e.g. 20 => "20s", 3661 => "1h 1m", 2678400 => "1mo 0d 0h"
  */
 function formatDuration(seconds) {
   if (seconds === null || seconds === undefined) return null;
   const s = parseInt(seconds, 10);
   if (isNaN(s) || s < 0) return null;
 
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-
-  if (h > 0) {
-    return `${h}h ${m}m ${sec}s`;
-  } else if (m > 0) {
-    return `${m}m ${sec}s`;
+  const totalMinutes = Math.floor(s / 60);
+  const totalHours = Math.floor(totalMinutes / 60);
+  const totalDays = Math.floor(totalHours / 24);
+  const months = Math.floor(totalDays / 30);
+  
+  if (months > 0) {
+    const remainingDays = totalDays % 30;
+    const remainingHours = totalHours % 24;
+    return `${months}mo ${remainingDays}d ${remainingHours}h`;
+  } else if (totalDays > 0) {
+    const remainingHours = totalHours % 24;
+    const remainingMinutes = totalMinutes % 60;
+    return `${totalDays}d ${remainingHours}h ${remainingMinutes}m`;
+  } else if (totalHours > 0) {
+    const remainingMinutes = totalMinutes % 60;
+    return `${totalHours}h ${remainingMinutes}m`;
+  } else if (totalMinutes > 0) {
+    const remainingSeconds = s % 60;
+    return `${totalMinutes}m ${remainingSeconds}s`;
   } else {
-    return `${sec}s`;
+    return `${s}s`;
   }
 }
 
