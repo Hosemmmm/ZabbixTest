@@ -56,92 +56,73 @@ class PaginationBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Divider
-        Container(height: 1, color: AppTheme.divider),
-
-        // Pagination row
-        LayoutBuilder(
-          builder: (context, constraints) {
-            return Container(
-              color: AppTheme.headerBg,
-              padding: EdgeInsets.symmetric(
-                horizontal: isMobile ? 8 : 12,
-                vertical: isMobile ? 6 : 8,
-              ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: constraints.maxWidth - 16,
-                  ),
-                  child: Center(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _NavButton(
-                          label: 'First',
-                          onTap: canPrev ? onFirst : null,
-                          isText: true,
-                          compact: isMobile,
-                        ),
-                        SizedBox(width: isMobile ? 2 : 4),
-                        _NavButton(
-                          label: '‹',
-                          onTap: canPrev ? onPrev : null,
-                          isIcon: true,
-                          compact: isMobile,
-                        ),
-                        SizedBox(width: isMobile ? 4 : 8),
-                        // Page numbers
-                        ...pages.map((p) => Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: isMobile ? 1 : 2,
-                              ),
-                              child: _PageButton(
-                                page: p,
-                                isActive: p == currentPage,
-                                onTap: () => onPage(p),
-                                compact: isMobile,
-                              ),
-                            )),
-                        SizedBox(width: isMobile ? 4 : 8),
-                        _NavButton(
-                          label: '›',
-                          onTap: canNext ? onNext : null,
-                          isIcon: true,
-                          compact: isMobile,
-                        ),
-                        SizedBox(width: isMobile ? 2 : 4),
-                        _NavButton(
-                          label: 'Last',
-                          onTap: canNext ? onLast : null,
-                          isText: true,
-                          compact: isMobile,
-                        ),
-                      ],
+        // Pagination row with top spacing
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+             return Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobile ? 8 : 12,
+                  vertical: isMobile ? 6 : 8,
+                ),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: constraints.maxWidth - 16,
+                    ),
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _NavButton(
+                            label: 'First',
+                            onTap: canPrev ? onFirst : null,
+                            isText: true,
+                            compact: isMobile,
+                          ),
+                          SizedBox(width: isMobile ? 2 : 4),
+                          _NavButton(
+                            label: '‹',
+                            onTap: canPrev ? onPrev : null,
+                            isIcon: true,
+                            compact: isMobile,
+                          ),
+                          SizedBox(width: isMobile ? 4 : 8),
+                          // Page numbers
+                          ...pages.map((p) => Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: isMobile ? 1 : 2,
+                                ),
+                                child: _PageButton(
+                                  page: p,
+                                  isActive: p == currentPage,
+                                  onTap: () => onPage(p),
+                                  compact: isMobile,
+                                ),
+                              )),
+                          SizedBox(width: isMobile ? 4 : 8),
+                          _NavButton(
+                            label: '›',
+                            onTap: canNext ? onNext : null,
+                            isIcon: true,
+                            compact: isMobile,
+                          ),
+                          SizedBox(width: isMobile ? 2 : 4),
+                          _NavButton(
+                            label: 'Last',
+                            onTap: canNext ? onLast : null,
+                            isText: true,
+                            compact: isMobile,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
-
-        // Record count
-        Container(
-          color: AppTheme.surface,
-          padding: EdgeInsets.symmetric(
-            horizontal: isMobile ? 12 : 16,
-            vertical: isMobile ? 4 : 6,
-          ),
-          child: Text(
-            totalRecords == 0
-                ? 'No records found'
-                : 'Displaying $startRecord to $endRecord of $totalRecords found',
-            style: TextStyle(
-              color: AppTheme.textSecondary,
-              fontSize: isMobile ? 10 : 12,
-            ),
+              );
+            },
           ),
         ),
       ],

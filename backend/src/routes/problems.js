@@ -4,7 +4,7 @@ const db = require('../db');
 
 // Group name patterns to restrict data to (case-insensitive search in DB)
 const GROUP_SEARCH_PATTERNS = ['mikrotik', 'ruijie', 'zabbix'];
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 
 /**
  * Helper: Build filter for allowed group patterns

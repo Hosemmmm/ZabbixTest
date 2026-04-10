@@ -17,7 +17,7 @@ class ZabbixMonitorApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => ProblemsProvider(),
       child: MaterialApp(
-        title: 'Zabbix',
+        title: 'Zabbix Monitoring',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme,
         scrollBehavior: _NoScrollbarBehavior(),

@@ -58,38 +58,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        backgroundColor: AppTheme.background,
-        elevation: 0,
-        titleSpacing: 16,
-        title: const Text(
-          'Zabbix',
-          style: TextStyle(
-            color: AppTheme.textPrimary,
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 2,
-          ),
-        ),
-        actions: const [],
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              const Color(0xFFFAFAFA),  // White
-              const Color(0xFFFFEBEA),  // Soft red/pink
-            ],
-          ),
-        ),
-        child: Consumer<ProblemsProvider>(
-          builder: (context, provider, _) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+      backgroundColor: Colors.white,
+      body: Consumer<ProblemsProvider>(
+        builder: (context, provider, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+                // Zabbix title (no rectangle)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: const Text(
+                    'Zabbix',
+                    style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                ),
+
                 // Search & filter bar
                 _SearchBar(
                   controller: _searchController,
@@ -106,26 +94,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 // Table area
                 Expanded(child: _buildTableArea(provider)),
 
-                // Pagination
+                // Pagination (no rectangle)
                 if (provider.pagination != null &&
                     !provider.isLoading &&
                     !provider.hasError)
-                  PaginationBar(
-                    currentPage: provider.currentPage,
-                    totalPages: provider.pagination!.totalPages,
-                    startRecord: provider.pagination!.startRecord,
-                    endRecord: provider.pagination!.endRecord,
-                    totalRecords: provider.pagination!.totalRecords,
-                    onFirst: provider.firstPage,
-                    onLast: provider.lastPage,
-                    onPrev: provider.prevPage,
-                    onNext: provider.nextPage,
-                    onPage: provider.goToPage,
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: PaginationBar(
+                      currentPage: provider.currentPage,
+                      totalPages: provider.pagination!.totalPages,
+                      startRecord: provider.pagination!.startRecord,
+                      endRecord: provider.pagination!.endRecord,
+                      totalRecords: provider.pagination!.totalRecords,
+                      onFirst: provider.firstPage,
+                      onLast: provider.lastPage,
+                      onPrev: provider.prevPage,
+                      onNext: provider.nextPage,
+                      onPage: provider.goToPage,
+                    ),
                   ),
-              ],
-            );
-          },
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -229,95 +219,94 @@ class _SearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMobile = MediaQuery.of(context).size.width < 600;
-    
+
     return Container(
-  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-  color: const Color(0xFFFFFFFF),  // Solid white, no border
-  child: isMobile
-          ? _buildMobileLayout()
-          : _buildDesktopLayout(),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      color: const Color(0xFFFFFFFF),
+      child: isMobile ? _buildMobileLayout() : _buildDesktopLayout(),
     );
   }
 
   Widget _buildDesktopLayout() {
     return Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            flex: 3,
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              style: const TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 13,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          flex: 3,
+          child: TextField(
+            controller: controller,
+            onChanged: onChanged,
+            style: const TextStyle(
+              color: AppTheme.textPrimary,
+              fontSize: 13,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Search by host or host group...',
+              prefixIcon: const Icon(
+                Icons.search,
+                color: AppTheme.textMuted,
+                size: 18,
               ),
-              decoration: InputDecoration(
-                hintText: 'Search by host or host group...',
-                prefixIcon: const Icon(
-                  Icons.search,
-                  color: AppTheme.textMuted,
-                  size: 18,
-                ),
-                suffixIcon: controller.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear, size: 16),
-                        color: AppTheme.textMuted,
-                        onPressed: onClear,
-                      )
-                    : null,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              ),
+              suffixIcon: controller.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear, size: 16),
+                      color: AppTheme.textMuted,
+                      onPressed: onClear,
+                    )
+                  : null,
+              isDense: true,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 1,
-            child: groups.isNotEmpty
-                ? Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.surfaceVariant,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppTheme.border),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String?>(
-                        value: selectedGroup,
-                        hint: const Text(
-                          'All Groups',
-                          style: TextStyle(
-                            color: AppTheme.textMuted,
-                            fontSize: 12,
-                          ),
-                        ),
-                        dropdownColor: AppTheme.surfaceVariant,
-                        style: const TextStyle(
-                          color: AppTheme.textPrimary,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 1,
+          child: groups.isNotEmpty
+              ? Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceVariant,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppTheme.border),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String?>(
+                      value: selectedGroup,
+                      hint: const Text(
+                        'All Groups',
+                        style: TextStyle(
+                          color: AppTheme.textMuted,
                           fontSize: 12,
                         ),
-                        iconEnabledColor: AppTheme.textMuted,
-                        isDense: true,
-                        isExpanded: true,
-                        items: [
-                          const DropdownMenuItem<String?>(
-                            value: null,
-                            child: Text('All Groups'),
-                          ),
-                          ...groups.map((g) => DropdownMenuItem<String>(
-                                value: g,
-                                child: Text(g),
-                              )),
-                        ],
-                        onChanged: onGroupSelected,
                       ),
+                      dropdownColor: AppTheme.surfaceVariant,
+                      style: const TextStyle(
+                        color: AppTheme.textPrimary,
+                        fontSize: 12,
+                      ),
+                      iconEnabledColor: AppTheme.textMuted,
+                      isDense: true,
+                      isExpanded: true,
+                      items: [
+                        const DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text('All Groups'),
+                        ),
+                        ...groups.map((g) => DropdownMenuItem<String>(
+                              value: g,
+                              child: Text(g),
+                            )),
+                      ],
+                      onChanged: onGroupSelected,
                     ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
-      );
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
   }
 
   Widget _buildMobileLayout() {
@@ -347,7 +336,8 @@ class _SearchBar extends StatelessWidget {
                   )
                 : null,
             isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           ),
         ),
         if (groups.isNotEmpty)
