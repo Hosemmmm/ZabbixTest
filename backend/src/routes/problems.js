@@ -123,6 +123,24 @@ router.get('/', async (req, res) => {
     }
 
     const whereClause = whereConditions.join(' AND ');
+    
+    // Get actual total count for accurate pagination
+    const countSql = `
+      SELECT COUNT(DISTINCT e.eventid) as total
+      FROM events e
+      JOIN triggers t ON e.objectid = t.triggerid
+      JOIN functions f ON t.triggerid = f.triggerid
+      JOIN items i ON f.itemid = i.itemid
+      JOIN hosts h ON i.hostid = h.hostid
+      INNER JOIN hosts_groups hgr ON h.hostid = hgr.hostid
+      INNER JOIN hstgrp hg ON hgr.groupid = hg.groupid
+      WHERE ${whereClause}
+    `;
+    const [countResult] = await db.query(countSql, params);
+    const totalCount = countResult[0]?.total || 0;
+    const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+
+    // Add pagination params for main query
     params.push(PAGE_SIZE, offset);
 
     const sql = `
@@ -153,9 +171,6 @@ router.get('/', async (req, res) => {
     const [rows] = await db.query(sql, params);
     const pageData = rows;
     
-    const isLastPage = pageData.length < PAGE_SIZE;
-    const totalCount = isLastPage ? offset + pageData.length : offset + (PAGE_SIZE * 10);
-    const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
     const startRecord = pageData.length > 0 ? offset + 1 : 0;
     const endRecord = offset + pageData.length;
 
