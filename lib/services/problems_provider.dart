@@ -13,7 +13,9 @@ class ProblemsProvider extends ChangeNotifier {
   List<String> _groups = [];
 
   LoadState _state = LoadState.idle;
+  LoadState _statsState = LoadState.idle;
   String _errorMessage = '';
+  String _statsErrorMessage = '';
 
   int _currentPage = 1;
   String _searchQuery = '';
@@ -27,13 +29,16 @@ class ProblemsProvider extends ChangeNotifier {
   Stats? get stats => _stats;
   List<String> get groups => _groups;
   LoadState get state => _state;
+  LoadState get statsState => _statsState;
   String get errorMessage => _errorMessage;
+  String get statsErrorMessage => _statsErrorMessage;
   int get currentPage => _currentPage;
   String get searchQuery => _searchQuery;
   String get selectedGroup => _selectedGroup;
   bool get isRefreshing => _isRefreshing;
   bool get isLoading => _state == LoadState.loading;
   bool get hasError => _state == LoadState.error;
+  bool get statsHasError => _statsState == LoadState.error;
 
   Future<void> initialize() async {
     await Future.wait([
@@ -41,6 +46,25 @@ class ProblemsProvider extends ChangeNotifier {
       fetchStats(),
       fetchProblems(),
     ]);
+  }
+
+  /// Retry an operation with exponential backoff
+  Future<T> _retryWithBackoff<T>(
+    Future<T> Function() operation, {
+    int maxRetries = 3,
+  }) async {
+    for (int i = 0; i < maxRetries; i++) {
+      try {
+        return await operation();
+      } catch (e) {
+        if (i == maxRetries - 1) rethrow;
+        // Wait before retrying: 500ms, 1s, 2s
+        final delayMs = 500 * (1 << i); // Exponential backoff
+        await Future.delayed(Duration(milliseconds: delayMs));
+        print('Retrying operation (attempt ${i + 2}/$maxRetries after ${delayMs}ms)');
+      }
+    }
+    throw Exception('Max retries exceeded');
   }
 
   Future<void> fetchProblems({bool refresh = false}) async {
@@ -72,12 +96,18 @@ class ProblemsProvider extends ChangeNotifier {
   }
 
   Future<void> fetchStats() async {
+    _statsState = LoadState.loading;
+    notifyListeners();
     try {
       _stats = await _api.getStats();
-      notifyListeners();
-    } catch (_) {
-      // Stats are non-critical, silently fail
+      _statsState = LoadState.loaded;
+      _statsErrorMessage = '';
+    } catch (e) {
+      _statsState = LoadState.error;
+      _statsErrorMessage = e.toString().replaceFirst('Exception: ', '');
+      print('Stats fetch error: $e');
     }
+    notifyListeners();
   }
 
   Future<void> fetchGroups() async {

@@ -24,7 +24,10 @@ class ProblemsTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final groupedProblems = _groupProblems();
-    final isMobile = MediaQuery.of(context).size.width < 768;
+    final screenWidth = MediaQuery.of(context).size.width;
+    // Mobile: < 600, Tablet: 600-1024, Desktop: > 1024
+    final isMobile = screenWidth < 600;
+    final isTablet = screenWidth >= 600 && screenWidth < 1024;
 
     if (groupedProblems.isEmpty) {
       return const SizedBox.shrink();
@@ -33,7 +36,7 @@ class ProblemsTable extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-          if (!isMobile) _TableHeader(),
+          if (!isMobile) _TableHeader(isTablet: isTablet),
           ...groupedProblems.entries.expand((entry) {
             final groupProblems = entry.value;
 
@@ -46,6 +49,7 @@ class ProblemsTable extends StatelessWidget {
                     : _ProblemRow(
                         problem: problemEntry.value,
                         isEven: problemEntry.key % 2 == 0,
+                        isTablet: isTablet,
                       );
               }),
             ];
@@ -57,21 +61,48 @@ class ProblemsTable extends StatelessWidget {
 }
 
 class _TableHeader extends StatelessWidget {
+  final bool isTablet;
+
+  const _TableHeader({this.isTablet = false});
+
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       decoration: const BoxDecoration(
         color: AppTheme.headerBg,
         border: Border(bottom: BorderSide(color: AppTheme.border, width: 1.5)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          _HeaderCell('Severity', flex: 3),
-          _HeaderCell('Recovery time', flex: 4),
-          _HeaderCell('Status', flex: 3),
-          _HeaderCell('Host', flex: 3),
-          _HeaderCell('Problem', flex: 7),
-          _HeaderCell('Duration', flex: 3),
+          SizedBox(
+            width: isTablet ? 40 : 50,
+            child: const _HeaderCell('Severity'),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: isTablet ? 60 : 70,
+            child: const _HeaderCell('Recovery'),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: isTablet ? 70 : 90,
+            child: const _HeaderCell('Status'),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: isTablet ? 70 : 90,
+            child: const _HeaderCell('Host'),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: const _HeaderCell('Problem'),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: isTablet ? 60 : 70,
+            child: const _HeaderCell('Duration'),
+          ),
         ],
       ),
     );
@@ -80,26 +111,21 @@ class _TableHeader extends StatelessWidget {
 
 class _HeaderCell extends StatelessWidget {
   final String label;
-  final int flex;
 
-  const _HeaderCell(this.label, {required this.flex});
+  const _HeaderCell(this.label);
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      flex: flex,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: AppTheme.textSecondary,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-          ),
-        ),
+    return Text(
+      label,
+      style: const TextStyle(
+        color: AppTheme.textSecondary,
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.5,
       ),
+      overflow: TextOverflow.ellipsis,
+      maxLines: 1,
     );
   }
 }
@@ -111,25 +137,31 @@ class _ProblemCardMobile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final padding = screenWidth < 360 ? 8.0 : 12.0;
+    final fontSize12 = screenWidth < 360 ? 11.0 : 12.0;
+    final fontSize13 = screenWidth < 360 ? 12.0 : 13.0;
+
     return Container(
-      margin: const EdgeInsets.all(8),
+      margin: EdgeInsets.all(padding * 0.67),
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppTheme.border),
       ),
-      child: InkWell(
+      child: GestureDetector(
         onTap: () => _showDetails(context, problem),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(padding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
             children: [
               // Severity and Status in one row
               Row(
+                spacing: 8,
                 children: [
-                  SeverityBadge(severity: problem.severity, compact: false),
-                  const SizedBox(width: 12),
+                  SeverityBadge(severity: problem.severity, compact: true),
                   Expanded(
                     child: Text(
                       problem.isActive ? 'PROBLEM' : 'RESOLVED',
@@ -137,52 +169,55 @@ class _ProblemCardMobile extends StatelessWidget {
                         color: problem.isActive
                             ? AppTheme.problemRed
                             : AppTheme.resolvedGreen,
-                        fontSize: 12,
+                        fontSize: fontSize12,
                         fontWeight: FontWeight.w700,
                       ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
               // Host
               Text(
                 problem.host,
-                style: const TextStyle(
-                  color: Color(0xFF5B9BD5),
-                  fontSize: 13,
+                style: TextStyle(
+                  color: const Color(0xFF5B9BD5),
+                  fontSize: fontSize13,
                   fontWeight: FontWeight.w600,
                 ),
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 6),
               // Problem description
               Text(
                 problem.problem,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppTheme.textPrimary,
-                  fontSize: 12,
+                  fontSize: fontSize12,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 8),
               // Duration and Status
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                spacing: 8,
                 children: [
-                  Text(
-                    'Duration: ${problem.duration ?? 'Ongoing'}',
-                    style: const TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 11,
+                  Expanded(
+                    child: Text(
+                      'Duration: ${problem.duration ?? 'Ongoing'}',
+                      style: TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: fontSize12 - 1,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   if (problem.isResolved && problem.recoveryTime != null)
                     Text(
                       _formatTime(problem.recoveryTime!),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppTheme.textSecondary,
-                        fontSize: 10,
+                        fontSize: fontSize12 - 2,
                       ),
                     ),
                 ],
@@ -218,8 +253,13 @@ class _ProblemCardMobile extends StatelessWidget {
 class _ProblemRow extends StatelessWidget {
   final Problem problem;
   final bool isEven;
+  final bool isTablet;
 
-  const _ProblemRow({required this.problem, required this.isEven});
+  const _ProblemRow({
+    required this.problem,
+    required this.isEven,
+    this.isTablet = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -228,117 +268,104 @@ class _ProblemRow extends StatelessWidget {
         ? _formatTime(problem.recoveryTime!)
         : '';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isEven ? AppTheme.rowEven : AppTheme.rowOdd,
-        border: const Border(
-          bottom: BorderSide(color: AppTheme.divider, width: 0.5),
-        ),
-      ),
-      child: InkWell(
-        onTap: () => _showDetails(context, problem),
-        child: SizedBox(
-          width: double.infinity,
-          child: Row(
-            children: [
-              // Severity
-              Expanded(
-                flex: 3,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: SeverityBadge(severity: problem.severity, compact: true),
-                ),
-              ),
-
-              // Recovery time
-              Expanded(
-                flex: 4,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Text(
-                    recoveryText,
-                    style: const TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              ),
-
-              // Status
-              Expanded(
-                flex: 3,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Text(
-                    isActive ? 'PROBLEM' : 'RESOLVED',
-                    style: TextStyle(
-                      color: isActive
-                          ? AppTheme.problemRed
-                          : AppTheme.resolvedGreen,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                ),
-              ),
-
-              // Info (disabled icon to reduce visual noise)
-              const Expanded(
-                flex: 2,
-                child: SizedBox.shrink(),
-              ),
-
-              // Host
-              Expanded(
-                flex: 3,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Text(
-                    problem.host,
-                    style: const TextStyle(
-                      color: Color(0xFF5B9BD5),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-
-              // Problem description
-              Expanded(
-                flex: 7,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Text(
-                    problem.problem,
-                    style: const TextStyle(
-                      color: AppTheme.textPrimary,
-                      fontSize: 12,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-
-              // Duration
-              Expanded(
-                flex: 3,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Text(
-                    problem.duration ?? '',
-                    style: const TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+    return GestureDetector(
+      onTap: () => _showDetails(context, problem),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        decoration: BoxDecoration(
+          color: isEven ? AppTheme.rowEven : AppTheme.rowOdd,
+          border: const Border(
+            bottom: BorderSide(color: AppTheme.divider, width: 0.5),
           ),
+        ),
+        child: Row(
+          children: [
+            // Severity
+            SizedBox(
+              width: isTablet ? 40 : 50,
+              child: SeverityBadge(severity: problem.severity, compact: true),
+            ),
+            const SizedBox(width: 8),
+
+            // Recovery time
+            SizedBox(
+              width: isTablet ? 60 : 70,
+              child: Text(
+                recoveryText,
+                style: const TextStyle(
+                  color: AppTheme.textSecondary,
+                  fontSize: 9,
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
+            const SizedBox(width: 8),
+
+            // Status
+            SizedBox(
+              width: isTablet ? 70 : 90,
+              child: Text(
+                isActive ? 'PROBLEM' : 'RESOLVED',
+                style: TextStyle(
+                  color: isActive
+                      ? AppTheme.problemRed
+                      : AppTheme.resolvedGreen,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.2,
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
+            const SizedBox(width: 8),
+
+            // Host
+            SizedBox(
+              width: isTablet ? 70 : 90,
+              child: Text(
+                problem.host,
+                style: const TextStyle(
+                  color: Color(0xFF5B9BD5),
+                  fontSize: 9,
+                  fontWeight: FontWeight.w500,
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
+            const SizedBox(width: 8),
+
+            // Problem description - flexible
+            Expanded(
+              child: Text(
+                problem.problem,
+                style: const TextStyle(
+                  color: AppTheme.textPrimary,
+                  fontSize: 9,
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
+            const SizedBox(width: 8),
+
+            // Duration
+            SizedBox(
+              width: isTablet ? 60 : 70,
+              child: Text(
+                problem.duration ?? '',
+                style: const TextStyle(
+                  color: AppTheme.textSecondary,
+                  fontSize: 9,
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -44,7 +44,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _onSearchChanged(String value) {
     _searchDebounce?.cancel();
-    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+    _searchDebounce = Timer(const Duration(milliseconds: 800), () {
       context.read<ProblemsProvider>().onSearch(value);
     });
   }
@@ -220,7 +220,7 @@ class _SearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
+    final isMobile = MediaQuery.of(context).size.width < 600;
     
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -236,8 +236,10 @@ class _SearchBar extends StatelessWidget {
 
   Widget _buildDesktopLayout() {
     return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
+            flex: 3,
             child: TextField(
               controller: controller,
               onChanged: onChanged,
@@ -260,49 +262,55 @@ class _SearchBar extends StatelessWidget {
                       )
                     : null,
                 isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          if (groups.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                color: AppTheme.surfaceVariant,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppTheme.border),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String?>(
-                  value: selectedGroup,
-                  hint: const Text(
-                    'All Groups',
-                    style: TextStyle(
-                      color: AppTheme.textMuted,
-                      fontSize: 12,
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 1,
+            child: groups.isNotEmpty
+                ? Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surfaceVariant,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppTheme.border),
                     ),
-                  ),
-                  dropdownColor: AppTheme.surfaceVariant,
-                  style: const TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 12,
-                  ),
-                  iconEnabledColor: AppTheme.textMuted,
-                  isDense: true,
-                  items: [
-                    const DropdownMenuItem<String?>(
-                      value: null,
-                      child: Text('All Groups'),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String?>(
+                        value: selectedGroup,
+                        hint: const Text(
+                          'All Groups',
+                          style: TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                        dropdownColor: AppTheme.surfaceVariant,
+                        style: const TextStyle(
+                          color: AppTheme.textPrimary,
+                          fontSize: 12,
+                        ),
+                        iconEnabledColor: AppTheme.textMuted,
+                        isDense: true,
+                        isExpanded: true,
+                        items: [
+                          const DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text('All Groups'),
+                          ),
+                          ...groups.map((g) => DropdownMenuItem<String>(
+                                value: g,
+                                child: Text(g),
+                              )),
+                        ],
+                        onChanged: onGroupSelected,
+                      ),
                     ),
-                    ...groups.map((g) => DropdownMenuItem<String>(
-                          value: g,
-                          child: Text(g),
-                        )),
-                  ],
-                  onChanged: onGroupSelected,
-                ),
-              ),
-            ),
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       );
   }
@@ -310,6 +318,7 @@ class _SearchBar extends StatelessWidget {
   Widget _buildMobileLayout() {
     return Column(
       spacing: 8,
+      mainAxisSize: MainAxisSize.min,
       children: [
         TextField(
           controller: controller,
@@ -333,6 +342,7 @@ class _SearchBar extends StatelessWidget {
                   )
                 : null,
             isDense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           ),
         ),
         if (groups.isNotEmpty)

@@ -15,11 +15,13 @@ class SeverityBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = AppTheme.severityColor(severity);
     final fg = AppTheme.severityTextColor(severity);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 6 : 10,
-        vertical: compact ? 3 : 5,
+        horizontal: compact ? (isSmallScreen ? 5 : 6) : (isSmallScreen ? 8 : 10),
+        vertical: compact ? (isSmallScreen ? 2 : 3) : (isSmallScreen ? 4 : 5),
       ),
       decoration: BoxDecoration(
         color: bg,
@@ -36,7 +38,9 @@ class SeverityBadge extends StatelessWidget {
         severity,
         style: TextStyle(
           color: fg,
-          fontSize: compact ? 10 : 12,
+          fontSize: compact
+              ? (isSmallScreen ? 9 : 10)
+              : (isSmallScreen ? 11 : 12),
           fontWeight: FontWeight.w700,
           letterSpacing: 0.3,
         ),

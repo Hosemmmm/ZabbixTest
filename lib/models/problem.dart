@@ -121,13 +121,20 @@ class Stats {
   });
 
   factory Stats.fromJson(Map<String, dynamic> json) {
+    // Helper function to convert both string and int values to int
+    int _toInt(dynamic value) {
+      if (value is int) return value;
+      if (value is String) return int.tryParse(value) ?? 0;
+      return 0;
+    }
+
     return Stats(
-      totalEvents: json['total_events'] ?? 0,
-      activeProblems: json['active_problems'] ?? 0,
-      resolved: json['resolved'] ?? 0,
-      disasterCount: json['disaster_count'] ?? 0,
-      highCount: json['high_count'] ?? 0,
-      averageCount: json['average_count'] ?? 0,
+      totalEvents: _toInt(json['total_events']),
+      activeProblems: _toInt(json['active_problems']),
+      resolved: _toInt(json['resolved']),
+      disasterCount: _toInt(json['disaster_count']),
+      highCount: _toInt(json['high_count']),
+      averageCount: _toInt(json['average_count']),
     );
   }
 }

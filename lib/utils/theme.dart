@@ -25,7 +25,7 @@ class AppTheme {
   static const Color surface = Color(0xFF16161A);
   static const Color surfaceVariant = Color(0xFF1E1E24);
   static const Color cardBg = Color(0xFF1A1A20);
-  static const Color headerBg = Color(0xFF111115);
+  static const Color headerBg = Color(0xFF1A1A1A);
   static const Color rowEven = Color(0xFF16161A);
   static const Color rowOdd = Color(0xFF1C1C22);
   static const Color divider = Color(0xFF2A2A35);
@@ -80,9 +80,8 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       ),
       scrollbarTheme: const ScrollbarThemeData(
-        thumbColor: MaterialStatePropertyAll(Colors.transparent),
-        trackColor: MaterialStatePropertyAll(Colors.transparent),
-        trackBorderColor: MaterialStatePropertyAll(Colors.transparent),
+        thumbColor: MaterialStatePropertyAll(Color(0xFF0F0F12)),
+        trackColor: MaterialStatePropertyAll(Color(0xFF0F0F12)),
       ),
     );
   }

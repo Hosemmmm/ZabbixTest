@@ -19,6 +19,36 @@ function getGroupPatternParams() {
 }
 
 /**
+ * Sanitize and validate search input to prevent SQL injection
+ */
+function validateSearchInput(input) {
+  if (!input || typeof input !== 'string') return '';
+  // Allow only alphanumeric, spaces, hyphens, underscores
+  return input.trim().replace(/[^a-zA-Z0-9\s\-_]/g, '').substring(0, 100);
+}
+
+/**
+ * Validate group name against allowed patterns
+ */
+function validateGroupName(input) {
+  if (!input || typeof input !== 'string') return '';
+  const clean = input.trim().substring(0, 100);
+  // Check if it matches one of our allowed patterns
+  const isAllowed = GROUP_SEARCH_PATTERNS.some(pattern => 
+    clean.toLowerCase().includes(pattern.toLowerCase())
+  );
+  return isAllowed ? clean : '';
+}
+
+/**
+ * Validate page number
+ */
+function validatePageNumber(page) {
+  const num = parseInt(page, 10);
+  return isNaN(num) || num < 1 ? 1 : num;
+}
+
+/**
  * Format duration in seconds to human-readable string
  * e.g. 20 => "20s", 773 => "12m 53s", 5045 => "1h 24m 5s"
  */
@@ -61,13 +91,13 @@ function priorityLabel(priority) {
  */
 router.get('/', async (req, res) => {
   try {
-    const page = Math.max(1, parseInt(req.query.page) || 1);
-    const search = (req.query.search || '').trim();
-    const groupFilter = (req.query.group || '').trim().toLowerCase();
+    const page = validatePageNumber(req.query.page);
+    const search = validateSearchInput(req.query.search);
+    const groupFilter = validateGroupName(req.query.group);
     const offset = (page - 1) * PAGE_SIZE;
 
     // Build dynamic WHERE clause
-    let whereConditions = ['e.source = 0', 'e.object = 0'];
+    let whereConditions = ['e.source = 0', 'e.object = 0', 'e.value = 1']; // e.value = 1 filters for ACTIVE problems only
     let params = [];
 
     // For now, skip the group pattern filter to test if basic query works
@@ -174,7 +204,10 @@ router.get('/', async (req, res) => {
     });
   } catch (err) {
     console.error('Error fetching problems:', err.message);
-    return res.json({
+    // Return explicit error response with proper HTTP status code
+    return res.status(500).json({
+      error: 'Failed to fetch problems',
+      message: err.message,
       data: [],
       pagination: {
         current_page: 1,
@@ -194,6 +227,7 @@ router.get('/', async (req, res) => {
  */
 router.get('/groups', async (req, res) => {
   try {
+    // First try to get groups with pattern filter
     const whereFilter = buildGroupPatternFilter();
     const patterns = getGroupPatternParams();
     
@@ -202,20 +236,21 @@ router.get('/groups', async (req, res) => {
       FROM hstgrp hg
       INNER JOIN hosts_groups hgr ON hg.groupid = hgr.groupid
       INNER JOIN hosts h ON hgr.hostid = h.hostid
-      INNER JOIN items i ON h.hostid = i.hostid
-      INNER JOIN functions f ON i.itemid = f.itemid
-      INNER JOIN triggers t ON f.triggerid = t.triggerid
-      INNER JOIN events e ON t.triggerid = e.objectid
-      WHERE e.source = 0 AND e.object = 0
-        AND ${whereFilter}
+      WHERE ${whereFilter}
       ORDER BY hg.name ASC
     `;
     const [rows] = await db.query(sql, patterns);
     const groups = rows.map(r => r.name);
+    
+    console.log(`[Groups API] Found ${groups.length} groups: ${groups.join(', ')}`);
     return res.json({ groups });
   } catch (err) {
     console.error('Error fetching groups:', err.message);
-    return res.json({ groups: [] });
+    return res.status(500).json({ 
+      error: 'Failed to fetch groups',
+      message: err.message,
+      groups: [] 
+    });
   }
 });
 
@@ -259,7 +294,9 @@ router.get('/stats', async (req, res) => {
     });
   } catch (err) {
     console.error('Error fetching stats:', err.message);
-    return res.json({
+    return res.status(500).json({
+      error: 'Failed to fetch stats',
+      message: err.message,
       total_events: 0,
       active_problems: 0,
       resolved: 0,

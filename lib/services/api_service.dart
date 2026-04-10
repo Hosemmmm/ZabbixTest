@@ -33,10 +33,18 @@ class ApiService {
     final response = await _get(uri);
 
     if (response.statusCode == 200) {
-      final json = jsonDecode(response.body) as Map<String, dynamic>;
-      return ProblemsResponse.fromJson(json);
+      try {
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        // Check for error field in response
+        if (json.containsKey('error')) {
+          throw Exception(json['message'] ?? 'Server returned an error');
+        }
+        return ProblemsResponse.fromJson(json);
+      } catch (e) {
+        throw Exception('Invalid response format: $e');
+      }
     } else {
-      throw Exception('Server error: ${response.statusCode}');
+      throw Exception('Server error ${response.statusCode}: ${response.body}');
     }
   }
 
@@ -45,10 +53,18 @@ class ApiService {
     final response = await _get(uri);
 
     if (response.statusCode == 200) {
-      final json = jsonDecode(response.body) as Map<String, dynamic>;
-      return Stats.fromJson(json);
+      try {
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        // Check for error field in response
+        if (json.containsKey('error')) {
+          throw Exception(json['message'] ?? 'Failed to fetch stats');
+        }
+        return Stats.fromJson(json);
+      } catch (e) {
+        throw Exception('Invalid stats response: $e');
+      }
     } else {
-      throw Exception('Server error: ${response.statusCode}');
+      throw Exception('Server error ${response.statusCode}');
     }
   }
 
@@ -57,10 +73,18 @@ class ApiService {
     final response = await _get(uri);
 
     if (response.statusCode == 200) {
-      final json = jsonDecode(response.body) as Map<String, dynamic>;
-      return List<String>.from(json['groups'] ?? []);
+      try {
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        // Check for error field in response
+        if (json.containsKey('error')) {
+          throw Exception(json['message'] ?? 'Failed to fetch groups');
+        }
+        return List<String>.from(json['groups'] ?? []);
+      } catch (e) {
+        throw Exception('Invalid groups response: $e');
+      }
     } else {
-      throw Exception('Server error: ${response.statusCode}');
+      throw Exception('Server error ${response.statusCode}');
     }
   }
 
@@ -74,7 +98,7 @@ class ApiService {
       }).timeout(timeoutDuration);
 
       return response;
-    } on TimeoutException catch (e) {
+    } on TimeoutException {
       throw Exception(
           'Request timed out after ${timeoutDuration.inSeconds}s: ${uri.toString()}');
     } catch (e) {
