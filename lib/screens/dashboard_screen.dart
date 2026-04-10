@@ -60,7 +60,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.headerBg,
+        backgroundColor: AppTheme.background,
         elevation: 0,
         titleSpacing: 16,
         title: const Text(
@@ -73,51 +73,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
         actions: const [],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: AppTheme.border),
-        ),
       ),
-      body: Consumer<ProblemsProvider>(
-        builder: (context, provider, _) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Search & filter bar
-              _SearchBar(
-                controller: _searchController,
-                selectedGroup: _selectedGroup,
-                groups: provider.groups,
-                onChanged: _onSearchChanged,
-                onClear: _clearSearch,
-                onGroupSelected: (group) {
-                  setState(() => _selectedGroup = group);
-                  provider.onGroupFilter(group ?? '');
-                },
-              ),
-
-              // Table area
-              Expanded(child: _buildTableArea(provider)),
-
-              // Pagination
-              if (provider.pagination != null &&
-                  !provider.isLoading &&
-                  !provider.hasError)
-                PaginationBar(
-                  currentPage: provider.currentPage,
-                  totalPages: provider.pagination!.totalPages,
-                  startRecord: provider.pagination!.startRecord,
-                  endRecord: provider.pagination!.endRecord,
-                  totalRecords: provider.pagination!.totalRecords,
-                  onFirst: provider.firstPage,
-                  onLast: provider.lastPage,
-                  onPrev: provider.prevPage,
-                  onNext: provider.nextPage,
-                  onPage: provider.goToPage,
-                ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFFFAFAFA),  // White
+              const Color(0xFFFFEBEA),  // Soft red/pink
             ],
-          );
-        },
+          ),
+        ),
+        child: Consumer<ProblemsProvider>(
+          builder: (context, provider, _) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Search & filter bar
+                _SearchBar(
+                  controller: _searchController,
+                  selectedGroup: _selectedGroup,
+                  groups: provider.groups,
+                  onChanged: _onSearchChanged,
+                  onClear: _clearSearch,
+                  onGroupSelected: (group) {
+                    setState(() => _selectedGroup = group);
+                    provider.onGroupFilter(group ?? '');
+                  },
+                ),
+
+                // Table area
+                Expanded(child: _buildTableArea(provider)),
+
+                // Pagination
+                if (provider.pagination != null &&
+                    !provider.isLoading &&
+                    !provider.hasError)
+                  PaginationBar(
+                    currentPage: provider.currentPage,
+                    totalPages: provider.pagination!.totalPages,
+                    startRecord: provider.pagination!.startRecord,
+                    endRecord: provider.pagination!.endRecord,
+                    totalRecords: provider.pagination!.totalRecords,
+                    onFirst: provider.firstPage,
+                    onLast: provider.lastPage,
+                    onPrev: provider.prevPage,
+                    onNext: provider.nextPage,
+                    onPage: provider.goToPage,
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -223,12 +231,9 @@ class _SearchBar extends StatelessWidget {
     final isMobile = MediaQuery.of(context).size.width < 600;
     
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: const BoxDecoration(
-        color: AppTheme.surface,
-        border: Border(bottom: BorderSide(color: AppTheme.divider)),
-      ),
-      child: isMobile
+  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+  color: const Color(0xFFFFFFFF),  // Solid white, no border
+  child: isMobile
           ? _buildMobileLayout()
           : _buildDesktopLayout(),
     );

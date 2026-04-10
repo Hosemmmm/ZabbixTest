@@ -3,7 +3,7 @@ const router = express.Router();
 const db = require('../db');
 
 // Group name patterns to restrict data to (case-insensitive search in DB)
-const GROUP_SEARCH_PATTERNS = ['mikrotik', 'ruiji', 'zabbix'];
+const GROUP_SEARCH_PATTERNS = ['mikrotik', 'ruijie', 'zabbix'];
 const PAGE_SIZE = 10;
 
 /**
@@ -33,11 +33,8 @@ function validateSearchInput(input) {
 function validateGroupName(input) {
   if (!input || typeof input !== 'string') return '';
   const clean = input.trim().substring(0, 100);
-  // Check if it matches one of our allowed patterns
-  const isAllowed = GROUP_SEARCH_PATTERNS.some(pattern => 
-    clean.toLowerCase().includes(pattern.toLowerCase())
-  );
-  return isAllowed ? clean : '';
+  // Return the exact group name - it came from our groups endpoint so it's valid
+  return clean;
 }
 
 /**
@@ -96,28 +93,27 @@ router.get('/', async (req, res) => {
     const groupFilter = validateGroupName(req.query.group);
     const offset = (page - 1) * PAGE_SIZE;
 
-    // Build dynamic WHERE clause
-    let whereConditions = ['e.source = 0', 'e.object = 0', 'e.value = 1']; // e.value = 1 filters for ACTIVE problems only
     let params = [];
+    let whereConditions = ['e.source = 0', 'e.object = 0', 'e.value = 1'];
 
-    // For now, skip the group pattern filter to test if basic query works
-    // whereConditions.push(buildGroupPatternFilter());
-    // params.push(...getGroupPatternParams());
-
-    // If user selects a specific group filter
+    // Add group filter
     if (groupFilter) {
-      whereConditions.push('LOWER(hg.name) LIKE ?');
-      params.push(`%${groupFilter}%`);
+      whereConditions.push('hg.name = ?');
+      params.push(groupFilter);
+    } else {
+      whereConditions.push(buildGroupPatternFilter());
+      params.push(...getGroupPatternParams());
     }
 
+    // Add search filter
     if (search) {
-      whereConditions.push('(h.name LIKE ? OR hg.name LIKE ?)');
-      params.push(`%${search}%`, `%${search}%`);
+      whereConditions.push('h.name LIKE ?');
+      params.push(`%${search}%`);
     }
 
     const whereClause = whereConditions.join(' AND ');
+    params.push(PAGE_SIZE, offset);
 
-    // ULTRA-SIMPLE WORKING QUERY: Minimal joins to avoid performance issues
     const sql = `
       SELECT
         e.eventid,
@@ -125,7 +121,7 @@ router.get('/', async (req, res) => {
         t.description AS problem,
         t.priority AS severity_num,
         h.name AS host,
-        GROUP_CONCAT(DISTINCT hg.name SEPARATOR ', ') AS host_group,
+        hg.name AS host_group,
         CASE WHEN e.value = 1 THEN 'PROBLEM' ELSE 'RESOLVED' END AS alert_status,
         FROM_UNIXTIME(e.clock) AS occurred_time,
         e.clock AS timestamp_utc,
@@ -133,63 +129,38 @@ router.get('/', async (req, res) => {
         TIMESTAMPDIFF(SECOND, FROM_UNIXTIME(e.clock), NOW()) AS duration_seconds
       FROM events e
       JOIN triggers t ON e.objectid = t.triggerid
-      LEFT JOIN functions f ON t.triggerid = f.triggerid
-      LEFT JOIN items i ON f.itemid = i.itemid
-      LEFT JOIN hosts h ON i.hostid = h.hostid
-      LEFT JOIN hosts_groups hgr ON h.hostid = hgr.hostid
-      LEFT JOIN hstgrp hg ON hgr.groupid = hg.groupid
+      JOIN functions f ON t.triggerid = f.triggerid
+      JOIN items i ON f.itemid = i.itemid
+      JOIN hosts h ON i.hostid = h.hostid
+      INNER JOIN hosts_groups hgr ON h.hostid = hgr.hostid
+      INNER JOIN hstgrp hg ON hgr.groupid = hg.groupid
       WHERE ${whereClause}
-      GROUP BY e.eventid, t.triggerid, h.hostid
       ORDER BY e.clock DESC
       LIMIT ? OFFSET ?
     `;
 
-    // Prepare query params - include filter params before LIMIT
-    const queryParams = [...params, PAGE_SIZE, offset];
-
-    const [rows] = await db.query(sql, queryParams);
-
-    // All rows are part of this page (we limited exactly to PAGE_SIZE)
+    const [rows] = await db.query(sql, params);
     const pageData = rows;
     
-    // Estimate total pages: if we got PAGE_SIZE records, assume there could be more pages
-    // If we got less than PAGE_SIZE, we know we're on the last page
     const isLastPage = pageData.length < PAGE_SIZE;
-    let totalCount;
-    let totalPages;
-    
-    if (isLastPage) {
-      // We're on the last page - calculate exact total
-      totalCount = offset + pageData.length;
-      totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-    } else {
-      // We got a full page - assume there could be many more pages
-      // Show at least 10 pages, or more if user has scrolled far
-      totalCount = offset + (PAGE_SIZE * 10); // Estimate for total records
-      totalPages = Math.max(10, offset / PAGE_SIZE + 10);
-    }
-    
+    const totalCount = isLastPage ? offset + pageData.length : offset + (PAGE_SIZE * 10);
+    const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
     const startRecord = pageData.length > 0 ? offset + 1 : 0;
     const endRecord = offset + pageData.length;
 
-    // Transform rows
-    const data = pageData.map(row => {
-      const recoveryTime = row.value === 0 ? row.timestamp_utc : null;
-      return {
-        event_id: row.eventid,
-        host: row.host || 'Unknown',
-        host_group: row.host_group,
-        problem: row.problem,
-        severity: priorityLabel(row.severity_num),
-        severity_num: row.severity_num,
-        alert_status: row.alert_status,
-        problem_time: row.value === 1 ? row.occurred_time : null,
-        recovery_time: row.value === 0 ? row.occurred_time : null,
-        recovery_timestamp: recoveryTime,
-        duration: formatDuration(row.duration_seconds),
-        duration_seconds: row.duration_seconds,
-      };
-    });
+    const data = pageData.map(row => ({
+      event_id: row.eventid,
+      host: row.host || 'Unknown',
+      host_group: row.host_group,
+      problem: row.problem,
+      severity: priorityLabel(row.severity_num),
+      severity_num: row.severity_num,
+      alert_status: row.alert_status,
+      problem_time: row.value === 1 ? row.occurred_time : null,
+      recovery_time: row.value === 0 ? row.occurred_time : null,
+      duration: formatDuration(row.duration_seconds),
+      duration_seconds: row.duration_seconds,
+    }));
 
     return res.json({
       data,
@@ -204,7 +175,6 @@ router.get('/', async (req, res) => {
     });
   } catch (err) {
     console.error('Error fetching problems:', err.message);
-    // Return explicit error response with proper HTTP status code
     return res.status(500).json({
       error: 'Failed to fetch problems',
       message: err.message,

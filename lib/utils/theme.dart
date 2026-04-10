@@ -1,51 +1,51 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  // Primary palette
-  static const Color primaryRed = Color(0xFFCC0000);
-  static const Color darkRed = Color(0xFF8B0000);
-  static const Color crimson = Color(0xFFDC143C);
+  // Primary palette - Soft & Professional
+  static const Color primaryRed = Color(0xFFD84444);
+  static const Color darkRed = Color(0xFFC63636);
+  static const Color crimson = Color(0xFFE85555);
 
-  // Severity colors matching Zabbix
-  static const Color disaster = Color(0xFF960000);
-  static const Color disasterBg = Color(0xFFCC3333);
-  static const Color high = Color(0xFFD96000);
-  static const Color highBg = Color(0xFFE07840);
-  static const Color average = Color(0xFFD08000);
-  static const Color averageBg = Color(0xFFE0A030);
-  static const Color warning = Color(0xFF808000);
-  static const Color info = Color(0xFF0080FF);
+  // Severity colors - Visible & Professional
+  static const Color disaster = Color(0xFFD94747);
+  static const Color disasterBg = Color(0xFFE85555);
+  static const Color high = Color(0xFFEA8B6B);
+  static const Color highBg = Color(0xFFE87865);
+  static const Color average = Color(0xFFF0A030);
+  static const Color averageBg = Color(0xFFE8A535);
+  static const Color warning = Color(0xFFF0B030);
+  static const Color info = Color(0xFF4A9EFF);
 
   // Status colors
-  static const Color problemRed = Color(0xFFCC0000);
-  static const Color resolvedGreen = Color(0xFF2E7D32);
+  static const Color problemRed = Color(0xFFD84444);
+  static const Color resolvedGreen = Color(0xFF4CAF50);
 
-  // Surface colors
-  static const Color background = Color(0xFF0F0F12);
-  static const Color surface = Color(0xFF16161A);
-  static const Color surfaceVariant = Color(0xFF1E1E24);
-  static const Color cardBg = Color(0xFF1A1A20);
-  static const Color headerBg = Color(0xFF1A1A1A);
-  static const Color rowEven = Color(0xFF16161A);
-  static const Color rowOdd = Color(0xFF1C1C22);
-  static const Color divider = Color(0xFF2A2A35);
+  // Surface colors - Light & Clean
+  static const Color background = Color(0xFFFAFAFA);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceVariant = Color(0xFFF5F5F7);
+  static const Color cardBg = Color(0xFFFFFBFA);
+  static const Color headerBg = Color(0xFFFFFFFF);
+  static const Color rowEven = Color(0xFFFAFAFA);
+  static const Color rowOdd = Color(0xFFFFFBFA);
+  static const Color divider = Color(0xFFE8E8EB);
 
   // Text colors
-  static const Color textPrimary = Color(0xFFE8E8EE);
-  static const Color textSecondary = Color(0xFF9090A0);
-  static const Color textMuted = Color(0xFF606070);
-  static const Color textAccent = Color(0xFFFF4444);
+  static const Color textPrimary = Color(0xFF1F1F1F);
+  static const Color textSecondary = Color(0xFF737373);
+  static const Color textMuted = Color(0xFFA0A0A0);
+  static const Color textAccent = Color(0xFFD84444);
 
   // Border
-  static const Color border = Color(0xFF2D2D3A);
+  static const Color border = Color(0xFFE0E0E3);
   
 
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       scaffoldBackgroundColor: background,
-      colorScheme: const ColorScheme.dark(
+      colorScheme: const ColorScheme.light(
         primary: primaryRed,
         secondary: crimson,
         surface: surface,
@@ -54,12 +54,13 @@ class AppTheme {
       appBarTheme: const AppBarTheme(
         backgroundColor: headerBg,
         foregroundColor: textPrimary,
-        elevation: 0,
+        elevation: 1,
+        shadowColor: Color.fromARGB(20, 0, 0, 0),
         centerTitle: false,
       ),
       dividerTheme: const DividerThemeData(
         color: divider,
-        thickness: 1,
+        thickness: 0.8,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -80,8 +81,8 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       ),
       scrollbarTheme: const ScrollbarThemeData(
-        thumbColor: MaterialStatePropertyAll(Color(0xFF0F0F12)),
-        trackColor: MaterialStatePropertyAll(Color(0xFF0F0F12)),
+        thumbColor: MaterialStatePropertyAll(Color(0xFFD0D0D5)),
+        trackColor: MaterialStatePropertyAll(Color(0xFFF5F5F5)),
       ),
     );
   }

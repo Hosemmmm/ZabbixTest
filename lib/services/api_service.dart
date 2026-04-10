@@ -16,7 +16,7 @@ class ApiService {
         defaultValue: 'http://192.168.170.183:8080');
   }
 
-  static const Duration timeout = Duration(seconds: 60);
+  static const Duration timeout = Duration(seconds: 300); // 5 minutes for long-running queries
 
   Future<ProblemsResponse> getProblems({
     int page = 1,
