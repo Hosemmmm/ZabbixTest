@@ -10,6 +10,7 @@ class Problem {
   final DateTime? recoveryTime;
   final int? recoveryTimestamp;
   final String? duration;
+  final String? recoveryDuration;
   final int? durationSeconds;
 
   const Problem({
@@ -24,15 +25,16 @@ class Problem {
     this.recoveryTime,
     this.recoveryTimestamp,
     this.duration,
+    this.recoveryDuration,
     this.durationSeconds,
   });
 
   factory Problem.fromJson(Map<String, dynamic> json) {
-    // Parse recovery time from Unix timestamp for consistency
+    // Parse recovery time from Unix timestamp in local timezone
     DateTime? recoveryDateTime;
     if (json['recovery_timestamp'] != null) {
       final timestamp = json['recovery_timestamp'] as int;
-      recoveryDateTime = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000, isUtc: true);
+      recoveryDateTime = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
     }
 
     return Problem(
@@ -49,6 +51,7 @@ class Problem {
       recoveryTime: recoveryDateTime,
       recoveryTimestamp: json['recovery_timestamp'],
       duration: json['duration'],
+      recoveryDuration: json['recovery_duration'],
       durationSeconds: json['duration_seconds'],
     );
   }

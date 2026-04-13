@@ -204,7 +204,9 @@ class _ProblemCardMobile extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Duration: ${problem.duration ?? 'Ongoing'}',
+                      problem.isActive
+                        ? 'Duration: ${problem.duration ?? 'Ongoing'}'
+                        : 'Resolved: ${problem.recoveryDuration ?? ''}',
                       style: TextStyle(
                         color: AppTheme.textSecondary,
                         fontSize: fontSize12 - 1,
@@ -212,14 +214,6 @@ class _ProblemCardMobile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (problem.isResolved && problem.recoveryTime != null)
-                    Text(
-                      _formatTime(problem.recoveryTime!),
-                      style: TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: fontSize12 - 2,
-                      ),
-                    ),
                 ],
               ),
             ],
@@ -233,9 +227,7 @@ class _ProblemCardMobile extends StatelessWidget {
     final h = recoveryTime.hour.toString().padLeft(2, '0');
     final m = recoveryTime.minute.toString().padLeft(2, '0');
     final s = recoveryTime.second.toString().padLeft(2, '0');
-    final day = recoveryTime.day.toString().padLeft(2, '0');
-    final mon = recoveryTime.month.toString().padLeft(2, '0');
-    return '${recoveryTime.year}-$mon-$day $h:$m:$s';
+    return '$h:$m:$s';
   }
 
   void _showDetails(BuildContext context, Problem p) {
@@ -356,7 +348,9 @@ class _ProblemRow extends StatelessWidget {
             SizedBox(
               width: isTablet ? 60 : 70,
               child: Text(
-                problem.duration ?? '',
+                problem.isActive 
+                  ? (problem.duration ?? '')
+                  : (problem.recoveryDuration ?? ''),
                 style: const TextStyle(
                   color: AppTheme.textSecondary,
                   fontSize: 9,
@@ -375,9 +369,7 @@ class _ProblemRow extends StatelessWidget {
     final h = recoveryTime.hour.toString().padLeft(2, '0');
     final m = recoveryTime.minute.toString().padLeft(2, '0');
     final s = recoveryTime.second.toString().padLeft(2, '0');
-    final day = recoveryTime.day.toString().padLeft(2, '0');
-    final mon = recoveryTime.month.toString().padLeft(2, '0');
-    return '${recoveryTime.year}-$mon-$day $h:$m:$s';
+    return '$h:$m:$s';
   }
 
   void _showDetails(BuildContext context, Problem p) {

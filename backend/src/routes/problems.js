@@ -105,7 +105,7 @@ router.get('/', async (req, res) => {
     const offset = (page - 1) * PAGE_SIZE;
 
     let params = [];
-    let whereConditions = ['e.source = 0', 'e.object = 0', 'e.value = 1'];
+    let whereConditions = ['e.source = 0', 'e.object = 0'];
 
     // Add group filter
     if (groupFilter) {
@@ -124,9 +124,9 @@ router.get('/', async (req, res) => {
 
     const whereClause = whereConditions.join(' AND ');
     
-    // Get actual total count for accurate pagination
+    // Count distinct triggers (one result per trigger, not per event)
     const countSql = `
-      SELECT COUNT(DISTINCT e.eventid) as total
+      SELECT COUNT(DISTINCT t.triggerid) as total
       FROM events e
       JOIN triggers t ON e.objectid = t.triggerid
       JOIN functions f ON t.triggerid = f.triggerid
@@ -143,8 +143,9 @@ router.get('/', async (req, res) => {
     // Add pagination params for main query
     params.push(PAGE_SIZE, offset);
 
+    // Get only the latest event per trigger to show unique problems (not history)
     const sql = `
-      SELECT
+      SELECT DISTINCT
         e.eventid,
         t.triggerid,
         t.description AS problem,
@@ -157,6 +158,12 @@ router.get('/', async (req, res) => {
         e.value,
         TIMESTAMPDIFF(SECOND, FROM_UNIXTIME(e.clock), NOW()) AS duration_seconds
       FROM events e
+      INNER JOIN (
+        SELECT objectid, MAX(clock) as latest_clock
+        FROM events
+        WHERE source = 0 AND object = 0
+        GROUP BY objectid
+      ) latest ON e.objectid = latest.objectid AND e.clock = latest.latest_clock
       JOIN triggers t ON e.objectid = t.triggerid
       JOIN functions f ON t.triggerid = f.triggerid
       JOIN items i ON f.itemid = i.itemid
@@ -164,7 +171,7 @@ router.get('/', async (req, res) => {
       INNER JOIN hosts_groups hgr ON h.hostid = hgr.hostid
       INNER JOIN hstgrp hg ON hgr.groupid = hg.groupid
       WHERE ${whereClause}
-      ORDER BY e.clock DESC
+      ORDER BY e.value DESC, e.clock DESC
       LIMIT ? OFFSET ?
     `;
 
@@ -184,7 +191,9 @@ router.get('/', async (req, res) => {
       alert_status: row.alert_status,
       problem_time: row.value === 1 ? row.occurred_time : null,
       recovery_time: row.value === 0 ? row.occurred_time : null,
-      duration: formatDuration(row.duration_seconds),
+      recovery_timestamp: row.value === 0 ? row.timestamp_utc : null,
+      recovery_duration: row.value === 0 ? formatDuration(row.duration_seconds) : null,
+      duration: row.value === 1 ? formatDuration(row.duration_seconds) : null,
       duration_seconds: row.duration_seconds,
     }));
 
