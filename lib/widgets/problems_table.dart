@@ -95,8 +95,8 @@ class _TableHeader extends StatelessWidget {
             child: const _HeaderCell('Host'),
           ),
           const SizedBox(width: 8),
-          Expanded(
-            child: const _HeaderCell('Problem'),
+          const Expanded(
+            child: _HeaderCell('Problem'),
           ),
           const SizedBox(width: 8),
           SizedBox(
@@ -206,7 +206,7 @@ class _ProblemCardMobile extends StatelessWidget {
                     child: Text(
                       problem.isActive
                         ? 'Duration: ${problem.duration ?? 'Ongoing'}'
-                        : 'Resolved: ${problem.recoveryDuration ?? ''}',
+                        : 'Resolved: ${problem.formattedRecoveryDuration}',
                       style: TextStyle(
                         color: AppTheme.textSecondary,
                         fontSize: fontSize12 - 1,
@@ -256,8 +256,8 @@ class _ProblemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isActive = problem.isActive;
-    final recoveryText = problem.isResolved && problem.recoveryTime != null
-        ? _formatTime(problem.recoveryTime!)
+    final recoveryText = problem.isResolved
+        ? problem.formattedRecoveryDuration
         : '';
 
     return GestureDetector(
@@ -350,7 +350,7 @@ class _ProblemRow extends StatelessWidget {
               child: Text(
                 problem.isActive 
                   ? (problem.duration ?? '')
-                  : (problem.recoveryDuration ?? ''),
+                  : problem.formattedRecoveryDuration,
                 style: const TextStyle(
                   color: AppTheme.textSecondary,
                   fontSize: 9,
@@ -436,7 +436,7 @@ class _ProblemDetailSheet extends StatelessWidget {
           _DetailRow('Started', problem.problemTime?.toString() ?? 'N/A'),
           if (problem.recoveryTime != null)
             _DetailRow('Recovered', problem.recoveryTime.toString()),
-          _DetailRow('Duration', problem.duration ?? 'Ongoing'),
+          _DetailRow('Duration', problem.isActive ? (problem.duration ?? 'Ongoing') : problem.formattedRecoveryDuration),
           const SizedBox(height: 16),
         ],
       ),

@@ -13,7 +13,7 @@ class ApiService {
           defaultValue: 'http://localhost:8080');
     }
     return const String.fromEnvironment('API_BASE_URL',
-        defaultValue: 'http://192.168.170.183:8080');
+        defaultValue: 'http://192.168.170.195:8080');
   }
 
   static const Duration timeout = Duration(seconds: 300); // 5 minutes for long-running queries

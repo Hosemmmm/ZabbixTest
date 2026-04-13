@@ -58,6 +58,15 @@ class Problem {
 
   bool get isActive => alertStatus == 'PROBLEM';
   bool get isResolved => alertStatus == 'RESOLVED';
+
+  /// Format duration in HH:MM:SS format (e.g., "00:03:03", "20:23:45")
+  String get formattedRecoveryDuration {
+    final seconds = durationSeconds ?? 0;
+    final hours = (seconds ~/ 3600).toString().padLeft(2, '0');
+    final minutes = ((seconds % 3600) ~/ 60).toString().padLeft(2, '0');
+    final secs = (seconds % 60).toString().padLeft(2, '0');
+    return '$hours:$minutes:$secs';
+  }
 }
 
 class Pagination {
@@ -125,19 +134,19 @@ class Stats {
 
   factory Stats.fromJson(Map<String, dynamic> json) {
     // Helper function to convert both string and int values to int
-    int _toInt(dynamic value) {
+    int toInt(dynamic value) {
       if (value is int) return value;
       if (value is String) return int.tryParse(value) ?? 0;
       return 0;
     }
 
     return Stats(
-      totalEvents: _toInt(json['total_events']),
-      activeProblems: _toInt(json['active_problems']),
-      resolved: _toInt(json['resolved']),
-      disasterCount: _toInt(json['disaster_count']),
-      highCount: _toInt(json['high_count']),
-      averageCount: _toInt(json['average_count']),
+      totalEvents: toInt(json['total_events']),
+      activeProblems: toInt(json['active_problems']),
+      resolved: toInt(json['resolved']),
+      disasterCount: toInt(json['disaster_count']),
+      highCount: toInt(json['high_count']),
+      averageCount: toInt(json['average_count']),
     );
   }
 }

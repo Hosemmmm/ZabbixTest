@@ -68,7 +68,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
                 // Zabbix title with red background
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(16, 65, 16, 16),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Container(
